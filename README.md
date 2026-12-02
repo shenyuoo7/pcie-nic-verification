@@ -2,24 +2,22 @@
 
 针对网卡完成队列，构建可交错驱动两个队列的 RTL 测试台，从寄存器配置、入队申请一直核对到槽位回收。检查队满、回绕和反压并发出现时能否正确返回分配结果。
 
-**[查看核心源码 · `tb_cpl_queue.sv`](tb_cpl_queue.sv)**
+## 系统源码
 
-[tb_cpl_queue.sv](tb_cpl_queue.sv)
+系统采用 [corundum](https://github.com/corundum/corundum/tree/1ca0151b97af85aa5dd306d74b6bcec65904d2ce) 的源码快照，点击下列目录或文件即可查看实现。
 
-## 快速运行
+- [网卡板级工程](fpga/mqnic)
+- [网卡逻辑与仿真](fpga/common)
+- [Linux驱动](modules)
+- [设备管理程序](utils)
 
-在本仓库根目录运行。环境要求：Icarus Verilog 和 vvp。
+[原工程构建与运行说明](README.upstream.md)
 
-```sh
-sh run.sh
-```
+## 本仓库扩展
 
-## 验证范围
+**[查看核心源码 · `tb_cpl_queue.sv`](project-extensions/pcie-nic-verification/tb_cpl_queue.sv)**
 
-Icarus 模块仿真中，两队列满时各拒绝一次，释放一个槽位后都能再次入队。全程比对 32 次成功分配，并在累计 62 个反压时钟内确认响应稳定。
+[扩展说明、输入样例及运行步骤](project-extensions/pcie-nic-verification/README.md)。运行其中命令前，将当前目录切换到 `project-extensions/pcie-nic-verification`。
 
-[输入格式、接口说明与更多用法](IMPLEMENTATION.md)
+原工程的 GitHub Actions 配置保存在 `.github/upstream-workflows/`，可在本地查阅。
 
-## 接口与来源
-
-随仓附有 corundum 的相关设计文件及许可，供本地复现。[文件来源与版本](UPSTREAM.md)
