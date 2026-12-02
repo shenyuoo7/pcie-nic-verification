@@ -1,8 +1,25 @@
-# Corundum PCIe 多队列网卡系统级验证
+# Corundum 网卡完成队列分配与回收验证系统
 
-网卡团队要确认多队列同时收发时，每一帧都回到正确的主机缓冲区。队列回绕和下游暂停最容易暴露帧与完成项错配。
+针对网卡完成队列，构建可交错驱动两个队列的 RTL 测试台，从寄存器配置、入队申请一直核对到槽位回收。检查队满、回绕和反压并发出现时能否正确返回分配结果。
 
-[代码、样例和运行方式](portfolio/README.md)
+**[查看核心源码 · `tb_cpl_queue.sv`](tb_cpl_queue.sv)**
 
-原工程 https://github.com/corundum/corundum ，对应提交为 `1ca0151b97af85aa5dd306d74b6bcec65904d2ce`。
-需要原工程接口的用例，请检出此版本，将本仓库的 portfolio 目录放在其根目录，再按项目说明运行。
+[tb_cpl_queue.sv](tb_cpl_queue.sv)
+
+## 快速运行
+
+在本仓库根目录运行。环境要求：Icarus Verilog 和 vvp。
+
+```sh
+sh run.sh
+```
+
+## 验证范围
+
+Icarus 模块仿真中，两队列满时各拒绝一次，释放一个槽位后都能再次入队。全程比对 32 次成功分配，并在累计 62 个反压时钟内确认响应稳定。
+
+[输入格式、接口说明与更多用法](IMPLEMENTATION.md)
+
+## 接口与来源
+
+随仓附有 corundum 的相关设计文件及许可，供本地复现。[文件来源与版本](UPSTREAM.md)

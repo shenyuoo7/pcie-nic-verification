@@ -8,6 +8,6 @@ index. It holds the request response stalled for multiple clock cycles and
 checks payload stability. Both queues reject one enqueue when full, then
 resume after the consumer pointer advances.
 
-Run `sh portfolio/run.sh` from the clone. This test verifies the
+Run `sh run.sh` from the clone. This test verifies the
 completion queue module. Complete PCIe DMA, concurrent outstanding writes,
 Ethernet packet contents and NIC timing are outside the exercised path.
