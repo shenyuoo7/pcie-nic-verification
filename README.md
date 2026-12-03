@@ -1,20 +1,25 @@
-# Corundum 网卡完成队列分配与回收验证系统
+# Corundum 网卡完成队列的分配、回绕与回收验证
 
-针对网卡完成队列，构建可交错驱动两个队列的 RTL 测试台，从寄存器配置、入队申请一直核对到槽位回收。检查队满、回绕和反压并发出现时能否正确返回分配结果。
+Corundum 的 FPGA 网卡通过 PCIe DMA 把收发完成记录写回主机，供驱动回收已处理的工作。写入前，完成记录写入模块要向 `cpl_queue_manager` 申请队列槽位。管理器根据队列状态返回主机地址、代际标志和操作标签，写入方随后按标签提交。若队列已满，分配必须拒绝，否则会覆盖驱动尚未消费的记录。
 
-## 仿真两个完成队列的分配与回收
+## 两个四槽队列如何跨过指针边界
 
-运行环境为 Icarus Verilog 和 vvp。
+SystemVerilog 测试台直接实例化 Corundum 的管理器，通过 AXI-Lite 配置两条四槽队列，并分别把生产、消费指针初始化在 `0xFFFE` 和 `0xFFFC`。两队列交错申请，各自维护独立的参考指针。以队列 0 为例，每槽占 16 字节，基址为 `0x10000`。
+
+| 队列 0 生产指针 | 预期槽地址 | 预期 phase |
+| --- | --- | --- |
+| `0xFFFE` | `0x10020` | 0 |
+| `0xFFFF` | `0x10030` | 0 |
+| `0x0000` | `0x10000` | 1 |
+
+每次响应还核对队列号、请求标签和事件索引。测试台故意暂缓接收，逐拍检查 valid 和整个响应载荷保持稳定。两个队列各填满一次后，第五次申请均收到 full。随后推进消费指针，每释放一槽就能再申请一槽。
+
+## 运行模块回归
+
+从仓库根目录运行，需要 sh、Icarus Verilog 和 vvp。
 
 ```sh
-cd project-extensions/pcie-nic-verification
-sh run.sh
+sh project-extensions/pcie-nic-verification/run.sh
 ```
 
-Icarus 模块仿真中，两队列满时各拒绝一次，释放一个槽位后都能再次入队。全程比对 32 次成功分配，并在累计 62 个反压时钟内确认响应稳定。
-
-## 实现与文档
-
-- [查看核心源码 · tb_cpl_queue.sv](project-extensions/pcie-nic-verification/tb_cpl_queue.sv)
-- [网卡板级工程](fpga/mqnic) · [网卡逻辑与仿真](fpga/common) · [Linux驱动](modules) · [设备管理程序](utils)
-- [接口、输入格式与示例](project-extensions/pcie-nic-verification/IMPLEMENTATION.md) · [Corundum 工程文档](README.upstream.md)
+通过时打印 `PASS: 32 accepted, 2 full rejections, 62 stalled cycles`。62 是所有响应累计被反压的时钟数。测试台在管理器接口上申请和提交，以参考模型核对地址、回绕和回收，整卡 PCIe 写入及以太网报文内容属于系统联调范围。
