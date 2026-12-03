@@ -17,8 +17,4 @@ Icarus 模块仿真中，两队列满时各拒绝一次，释放一个槽位后�
 
 - [查看核心源码 · tb_cpl_queue.sv](project-extensions/pcie-nic-verification/tb_cpl_queue.sv)
 - [网卡板级工程](fpga/mqnic) · [网卡逻辑与仿真](fpga/common) · [Linux驱动](modules) · [设备管理程序](utils)
-- [接口、输入格式与示例](project-extensions/pcie-nic-verification/IMPLEMENTATION.md)
-
-## 开源组件与许可
-
-Corundum 提供网卡 RTL 与完成队列管理逻辑。 [Corundum 固定版本](https://github.com/corundum/corundum/tree/1ca0151b97af85aa5dd306d74b6bcec65904d2ce) · [构建文档](README.upstream.md) · [许可说明](LICENSE)
+- [接口、输入格式与示例](project-extensions/pcie-nic-verification/IMPLEMENTATION.md) · [Corundum 工程文档](README.upstream.md)
